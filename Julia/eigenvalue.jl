@@ -42,7 +42,7 @@ function scan_brackets(kappa, n_nodes_target, λ_lo, λ_hi;
     return brackets
 end
 
-function bisect_eigenvalue(kappa, λ_a, λ_b; tol=1e-12, max_iter=200, pot=V)
+function bisect_eigenvalue(kappa, λ_a, λ_b; tol=1e-16, max_iter=300, pot=V)
     d_a, _ = shooting_function(λ_a, kappa, dt_log, r_min, r_max, r_match, pot)
     d_b, _ = shooting_function(λ_b, kappa, dt_log, r_min, r_max, r_match, pot)
     @assert sign(d_a) != sign(d_b)  "bracket does not straddle a root"

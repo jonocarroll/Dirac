@@ -88,6 +88,11 @@ function integrate_out(r_min, r_match, dt, kappa, λ, m, pot)
         if G * G_prev < 0; nodes += 1; end
         G_prev = G
     end
+    # Final partial step to land exactly at r_match (eliminates O(dt) match-point jitter).
+    dt_rem = t_end - t
+    if abs(dt_rem) > 1e-15
+        G, F = rk4_log_step(r, G, F, dt_rem, kappa, λ, m, pot)
+    end
     return G, F, nodes
 end
 
@@ -101,6 +106,11 @@ function integrate_in(r_max, r_match, dt, kappa, λ, m, pot)
         G, F = rk4_log_step(r, G, F, -dt, kappa, λ, m, pot)
         t -= dt
         r  = r_max * exp(t)
+    end
+    # Final partial step to land exactly at r_match.
+    dt_rem = t - t_end   # positive: distance still to go inward
+    if abs(dt_rem) > 1e-15
+        G, F = rk4_log_step(r, G, F, -dt_rem, kappa, λ, m, pot)
     end
     return G, F
 end
